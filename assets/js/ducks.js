@@ -91,7 +91,7 @@
     for (const thing of [...things]) remove(thing);
   }
 
-  function spawn() {
+  function lanes() {
     // The margins are whatever the widest content leaves free (embedded PDFs break out).
     let left = Infinity, right = -Infinity;
     for (const el of document.querySelectorAll(".wrap, .prose .pdf")) {
@@ -101,26 +101,33 @@
     }
     const width = document.documentElement.clientWidth;
     const size = W * PX;
-    const lanes = [
+    return [
       [EDGE, left - EDGE - size],
       [right + EDGE, width - EDGE - size],
     ].filter(([a, b]) => b > a);
-    if (!lanes.length) return;
+  }
 
-    const [a, b] = lanes[Math.floor(Math.random() * lanes.length)];
+  function spawn() {
+    const open = lanes();
+    if (!open.length) return;
+    const [a, b] = open[Math.floor(Math.random() * open.length)];
     const x = Math.round((a + Math.random() * (b - a)) / PX) * PX;
-    const flip = Math.random() < 0.5;
+    drop(x, -(H + 1) * PX, Math.random() < 0.5, 0);
+  }
+
+  function drop(x, startY, flip, startN) {
     const canvas = makeCanvas(W, H, "duck-sprite");
     const ctx = canvas.getContext("2d");
     const el = document.createElement("div");
     el.className = "duck";
     el.setAttribute("aria-hidden", "true");
     el.append(canvas);
-    let y = -(H + 1) * PX;
-    let n = 0;
+    let y = startY;
+    let n = startN;
 
     const duck = {
       el,
+      state: () => ({ x, y, flip, n }),
       step() {
         y += FALL * PX;
         paint(ctx, pixels(FRAMES[Math.floor(n++ / 4) % 2], flip));
@@ -179,6 +186,33 @@
     }, EVERY + (Math.random() * 2 - 1) * JITTER);
   }
 
+  // Ducks survive page navigation: save them on the way out, resume on the way in.
+  const KEY = "ducks";
+  window.addEventListener("pagehide", () => {
+    const ducks = [...things].filter((t) => t.state).map((t) => t.state());
+    try {
+      if (ducks.length) sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), ducks }));
+      else sessionStorage.removeItem(KEY);
+    } catch {}
+  });
+
+  function restore() {
+    if (!allowed.matches) return;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY));
+      sessionStorage.removeItem(KEY);
+      if (!saved || Date.now() - saved.at > 5000) return;
+      const steps = Math.floor((Date.now() - saved.at) / TICK);
+      const open = lanes();
+      for (const d of saved.ducks) {
+        // Skip if the new page's text column would be under the duck.
+        if (!open.some(([a, b]) => d.x >= a && d.x <= b)) continue;
+        const y = d.y + steps * FALL * PX;
+        if (y < innerHeight + 60) drop(d.x, y, d.flip, d.n + steps);
+      }
+    } catch {}
+  }
+
   allowed.addEventListener("change", clear);
   let lastWidth = innerWidth;
   window.addEventListener("resize", () => {
@@ -186,5 +220,6 @@
     if (innerWidth !== lastWidth) clear();
     lastWidth = innerWidth;
   });
+  restore();
   schedule();
 })();

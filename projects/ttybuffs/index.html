@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>ttybuffs · Brock Benton</title>
+<meta name="description" content="CU Boulder&#39;s main campus at 1:1 scale, walkable in your terminal over SSH, built from OpenStreetMap and aerial LiDAR">
+<meta property="og:title" content="ttybuffs · Brock Benton">
+<meta property="og:description" content="CU Boulder&#39;s main campus at 1:1 scale, walkable in your terminal over SSH, built from OpenStreetMap and aerial LiDAR">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://brockbenton.com/projects/ttybuffs/">
+<meta property="og:site_name" content="Brock Benton">
+<meta property="og:image" content="https://brockbenton.com/assets/img/og-image.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+  // Set the theme before first paint: saved choice, else system preference.
+  (() => {
+    let saved;
+    try { saved = localStorage.getItem("theme"); } catch {}
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const valid = saved === "dark" || saved === "light";
+    document.documentElement.dataset.theme = valid ? saved : system.matches ? "dark" : "light";
+  })();
+</script>
+<link rel="canonical" href="https://brockbenton.com/projects/ttybuffs/">
+<link rel="icon" href="/assets/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/css/main.css?v=1797463850">
+<link type="application/atom+xml" rel="alternate" href="https://brockbenton.com/feed.xml" title="Brock Benton" />
+
+</head>
+<body>
+  <canvas id="dots" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <header class="site-header">
+  <a class="wordmark" href="/">brock benton</a>
+  <nav>
+    <a href="/blog/">blog</a>
+    <a href="https://github.com/brockbenton">github</a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
+    <a class="btn" href="/assets/pdf/resume/resume.pdf?v=1797463850">resume ↗</a>
+  </nav>
+</header>
+
+    <main>
+      <article class="prose">
+  <a class="back" href="/#work">← work</a>
+  <h1>ttybuffs</h1>
+  <p class="meta">CU Boulder's main campus at 1:1 scale, walkable in your terminal over SSH, built from OpenStreetMap and aerial LiDAR</p>
+  <h2 id="overview">Overview</h2>
+
+<p>ttybuffs is a multiplayer, 1:1 model of CU Boulder’s main campus that you walk
+around in your terminal. There’s nothing to install. You SSH in, and the server
+renders the campus as colored text and streams it to you, along with the other
+players who are connected.</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh <span class="nt">-C</span> <span class="nt">-p</span> 2222 ttybuffs.northcentralus.cloudapp.azure.com
+</code></pre></div></div>
+
+<p>Use a truecolor terminal (Kitty, WezTerm, Ghostty, iTerm2). <code class="language-plaintext highlighter-rouge">-C</code> turns on
+compression so frames arrive faster.</p>
+
+<p>The engine is a fork of <a href="https://github.com/gl00mt1t4n/ttyworld">ttyworld</a>,
+used with the author’s permission. ttyworld shipped with Purdue’s campus. I
+replaced that with a CU Boulder bake built from public map and elevation data,
+and made the changes to the engine and server that it needed.</p>
+
+<h2 id="how-it-works">How It Works</h2>
+
+<p><strong>High level.</strong> An offline bake turns map and elevation data into a single
+campus mesh plus a small sidecar file with spawn points, warps, terrain, and
+the skyline. The SSH server loads both, renders a frame for each connected
+player from their own camera, and sends it as terminal escape codes.</p>
+
+<p><strong>Low level: the campus bake.</strong></p>
+
+<ol>
+  <li><strong>Map.</strong> <code class="language-plaintext highlighter-rouge">build_cuboulder.py</code> reads a pinned OpenStreetMap extract of main
+campus: building footprints, paths, lawns, water, and trees.</li>
+  <li><strong>Elevation.</strong> <code class="language-plaintext highlighter-rouge">lidar_fetch.py</code> pulls the USGS 3DEP point cloud for
+Boulder, and <code class="language-plaintext highlighter-rouge">lidar_derive.py</code> reduces it to a 1 m grid of bare ground and
+structure height, which is committed to the repo.</li>
+  <li><strong>Terrain.</strong> The bare-earth grid becomes an 8 m terrain mesh. Lawns, paths,
+and water are clipped onto it, and buildings and props stand on the slope.</li>
+  <li><strong>Buildings.</strong> For 2,079 of 2,187 footprints, the bake measures eave
+height, whether the roof is pitched or flat, ridge rise, and any taller
+towers from the LiDAR. The rest fall back to defaults.</li>
+  <li><strong>Style.</strong> Buildings get CU’s Tuscan Vernacular look: sandstone walls and
+red tile hip roofs. Landmarks like Old Main, Macky, the Fiske and SBO
+domes, the Engineering Center, and the bison statue are hand-modelled.</li>
+  <li><strong>Folsom Field.</strong> The lower stands are dug into the hillside, so the
+seating tiers are sampled from the full surveyed surface.</li>
+</ol>
+
+<p>The server reads the same terrain grid from the sidecar, so warps, map
+teleports, landing, and the flight ceiling all keep players on the ground.</p>
+
+<h2 id="what-i-built">What I Built</h2>
+
+<ul>
+  <li>The CU Boulder bake pipeline and LiDAR tools in Python: OSM parsing,
+terrain meshing, building height and roof measurement, and landmark
+overrides</li>
+  <li>A skyline backdrop in the renderer, with the Flatirons drawn as a parallax
+layer</li>
+  <li>Scene-driven spawns, warps, and skyline in the SSH server, plus a live
+day/night cycle with the sun setting behind the Flatirons</li>
+  <li>A fix for <code class="language-plaintext highlighter-rouge">SIGTERM</code> being ignored: <code class="language-plaintext highlighter-rouge">signal()</code> set <code class="language-plaintext highlighter-rouge">SA_RESTART</code>, so
+<code class="language-plaintext highlighter-rouge">accept()</code> stayed blocked until the next connection. Switching to
+<code class="language-plaintext highlighter-rouge">sigaction</code> made stops and restarts immediate.</li>
+  <li>Deploy scripts that install the server as a hardened systemd service and
+provision an Azure VM, with an optional self-destruct timer</li>
+  <li>A trailer recorder that feeds scripted camera paths through the player
+render pipeline and encodes 1080p60 video</li>
+</ul>
+
+<h2 id="controls">Controls</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="text-align: left">Action</th>
+      <th style="text-align: left">Keys</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="text-align: left">Move</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">WASD</code> (double-tap <code class="language-plaintext highlighter-rouge">W</code> to sprint)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Look</td>
+      <td style="text-align: left">Arrows, <code class="language-plaintext highlighter-rouge">IJKL</code>, or mouse drag</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Jump / fly</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Space</code> (3× to fly), <code class="language-plaintext highlighter-rouge">C</code> / <code class="language-plaintext highlighter-rouge">F</code> descend / land</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Warp</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">5</code> Norlin · <code class="language-plaintext highlighter-rouge">6</code> Old Main · <code class="language-plaintext highlighter-rouge">7</code> Folsom · <code class="language-plaintext highlighter-rouge">8</code> UMC · <code class="language-plaintext highlighter-rouge">9</code> Engineering · <code class="language-plaintext highlighter-rouge">0</code> Farrand</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Map</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">M</code> (right-click to teleport)</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Time / weather</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">1</code>–<code class="language-plaintext highlighter-rouge">4</code> day / sunset / night / live · <code class="language-plaintext highlighter-rouge">U</code> weather</td>
+    </tr>
+    <tr>
+      <td style="text-align: left">Chat / quit</td>
+      <td style="text-align: left"><code class="language-plaintext highlighter-rouge">Enter</code> / <code class="language-plaintext highlighter-rouge">Q</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="stack">Stack</h2>
+
+<ul>
+  <li><strong>Renderer and server:</strong> C17, libssh</li>
+  <li><strong>Bake:</strong> Python, NumPy</li>
+  <li><strong>Data:</strong> OpenStreetMap (ODbL), USGS 3D Elevation Program LiDAR</li>
+  <li><strong>Deploy:</strong> Azure, systemd</li>
+</ul>
+
+<h2 id="repo">Repo</h2>
+
+<p><a href="https://github.com/brockbenton/ttybuffs">github.com/brockbenton/ttybuffs</a></p>
+
+</article>
+
+    </main>
+    <footer class="site-footer">
+  <span>© 2026 Brock Benton</span>
+  <span class="links">
+    <a href="https://github.com/brockbenton">github</a>
+    <a href="https://linkedin.com/in/brockbenton">linkedin</a>
+    <a href="mailto:brockbentons@gmail.com">email</a>
+    <a href="/feed.xml">rss</a>
+  </span>
+</footer>
+
+  </div>
+  <script src="/assets/js/theme.js?v=1797463850" defer></script>
+  <script src="/assets/js/dots.js?v=1797463850" defer></script>
+  <script src="/assets/js/ducks.js?v=1797463850" defer></script>
+</body>
+</html>

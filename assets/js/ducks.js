@@ -92,7 +92,8 @@
   }
 
   function lanes() {
-    // The margins are whatever the widest content leaves free (embedded PDFs break out).
+    // The margins are whatever the widest content leaves free (embedded PDFs
+    // break out).
     let left = Infinity, right = -Infinity;
     for (const el of document.querySelectorAll(".wrap, .prose .pdf")) {
       const r = el.getBoundingClientRect();

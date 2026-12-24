@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css?v=1797463850">
+<link rel="stylesheet" href="/assets/css/main.css?v=1798093191">
 <link type="application/atom+xml" rel="alternate" href="https://brockbenton.com/feed.xml" title="Brock Benton" />
 
 </head>
@@ -42,15 +42,16 @@
   <a class="wordmark" href="/">brock benton</a>
   <nav>
     <a href="/blog/">blog</a>
+    <a href="/library/">library</a>
     <a href="https://github.com/brockbenton">github</a>
     <button class="theme-toggle" type="button" aria-label="Toggle dark mode"></button>
-    <a class="btn" href="/assets/pdf/resume/resume.pdf?v=1797463850">resume ↗</a>
+    <a class="btn" href="/assets/pdf/resume/resume.pdf?v=1798093191">resume ↗</a>
   </nav>
 </header>
 
     <main>
       <article class="prose">
-  <a class="back" href="/#work">← work</a>
+  <a class="back" href="/" data-back>← work</a>
   <h1>Git Infrastructure with CI/CD Pipeline</h1>
   <p class="meta">A self-hosted Git platform with HTTPS, CI/CD, and webhook-driven deploys, built on a repurposed desktop</p>
   <h2 id="overview">Overview</h2>
@@ -105,6 +106,19 @@ listener and deploy script</li>
 </ul>
 
 </article>
+<script>
+  // Came here from the home page? Go back instead, so it returns to the same
+  // scroll position rather than jumping to #work with the top cut off.
+  document.querySelector("[data-back]").addEventListener("click", function (e) {
+    try {
+      var from = new URL(document.referrer);
+      if (from.origin === location.origin && from.pathname === this.pathname && history.length > 1) {
+        e.preventDefault();
+        history.back();
+      }
+    } catch (_) {}
+  });
+</script>
 
     </main>
     <footer class="site-footer">
@@ -118,8 +132,8 @@ listener and deploy script</li>
 </footer>
 
   </div>
-  <script src="/assets/js/theme.js?v=1797463850" defer></script>
-  <script src="/assets/js/dots.js?v=1797463850" defer></script>
-  <script src="/assets/js/ducks.js?v=1797463850" defer></script>
+  <script src="/assets/js/theme.js?v=1798093191" defer></script>
+  <script src="/assets/js/dots.js?v=1798093191" defer></script>
+  <script src="/assets/js/ducks.js?v=1798093191" defer></script>
 </body>
 </html>

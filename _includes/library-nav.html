@@ -1,0 +1,9 @@
+<section class="intro">
+  <h1>library</h1>
+  <p class="tagline">what i'm reading, watching and playing.</p>
+  <nav class="rooms" aria-label="Library rooms">
+    <a href="{{ '/library/' | relative_url }}"{% if include.room == "reading" %} aria-current="page"{% endif %}>reading</a>
+    <a href="{{ '/library/watching/' | relative_url }}"{% if include.room == "watching" %} aria-current="page"{% endif %}>watching</a>
+    <a href="{{ '/library/playing/' | relative_url }}"{% if include.room == "playing" %} aria-current="page"{% endif %}>playing</a>
+  </nav>
+</section>

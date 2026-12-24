@@ -18,12 +18,17 @@ collections:
   projects:
     output: true
     permalink: /projects/:name/
+  books:
+    output: true
+    permalink: /library/reading/:name/
 
 defaults:
   - scope: { path: "", type: posts }
     values: { layout: post }
   - scope: { path: "", type: projects }
     values: { layout: project }
+  - scope: { path: "", type: books }
+    values: { layout: book }
 
 markdown: kramdown
 highlighter: rouge
@@ -41,3 +46,4 @@ exclude:
   - Gemfile.lock
   - _news # parked until the news section comes back
   - vendor
+  - ownshelf.config.json # read by ownshelf, the local library admin

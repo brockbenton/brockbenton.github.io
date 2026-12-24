@@ -1,0 +1,12 @@
+{%- assign i = include.item -%}
+{%- assign when = i.watched | default: i.finished -%}
+<li>
+  <span title="{{ i.title | escape }}{% if i.year and i.year != "" %} ({{ i.year }}){% endif %}">
+    {% if i.poster and i.poster != "" %}
+    <img src="{{ i.poster | relative_url }}" alt="{{ i.title | escape }}" loading="lazy">
+    {% else %}
+    <span class="blank"><span>{{ i.title }}</span></span>
+    {% endif %}
+  </span>
+  {% if when and when != "" %}<span class="logged">{{ when | date: "%b %-d" }}</span>{% endif %}
+</li>

@@ -1,0 +1,34 @@
+{%- comment -%}
+  A card for something in progress: cover, title, a line of detail, and a
+  progress bar from its milestones checklist. Used for games and shows.
+{%- endcomment -%}
+{%- assign it = include.item -%}
+{%- assign img = it.cover | default: it.poster -%}
+{%- assign done = it.milestones | where: "done", true -%}
+<article class="game">
+  {% if img and img != "" %}
+  <img class="game-cover" src="{{ img | relative_url }}" alt="{{ it.title | escape }}">
+  {% else %}
+  <span class="game-cover blank"><span>{{ it.title }}</span></span>
+  {% endif %}
+  <div class="game-body">
+    <h3>{{ it.title }}</h3>
+    <p class="game-meta">
+      {%- assign bits = "" | split: "" -%}
+      {%- if it.description and it.description != "" %}{% assign bits = bits | push: it.description %}{% endif -%}
+      {%- if it.started and it.started != "" %}{% assign since = it.started | date: "since %b %Y" %}{% assign bits = bits | push: since %}{% endif -%}
+      {{ bits | join: " · " }}
+    </p>
+    {% if it.milestones.size > 0 %}
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ it.milestones.size }}" aria-valuenow="{{ done.size }}">
+      <span style="width: {{ done.size | times: 100 | divided_by: it.milestones.size }}%"></span>
+    </div>
+    <details class="milestones">
+      <summary>{{ done.size }} / {{ it.milestones.size }} milestones</summary>
+      <ul>
+        {% for m in it.milestones %}<li{% if m.done %} class="done"{% endif %}>{{ m.name }}</li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </div>
+</article>

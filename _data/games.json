@@ -1,0 +1,93 @@
+[
+  {
+    "title": "Terraria",
+    "description": "A 2D sandbox of digging, building and fighting, where each boss you beat opens up the next stretch of the world, all the way to the Moon Lord.",
+    "status": "playing",
+    "started": "",
+    "finished": "",
+    "cover": "/assets/img/library/games/terraria.jpg",
+    "milestones": [
+      {
+        "name": "King Slime",
+        "done": false
+      },
+      {
+        "name": "Eye of Cthulhu",
+        "done": false
+      },
+      {
+        "name": "Eater of Worlds / Brain of Cthulhu",
+        "done": false
+      },
+      {
+        "name": "Queen Bee",
+        "done": false
+      },
+      {
+        "name": "Skeletron",
+        "done": false
+      },
+      {
+        "name": "Deerclops",
+        "done": false
+      },
+      {
+        "name": "Wall of Flesh",
+        "done": false
+      },
+      {
+        "name": "Queen Slime",
+        "done": false
+      },
+      {
+        "name": "The Twins",
+        "done": false
+      },
+      {
+        "name": "The Destroyer",
+        "done": false
+      },
+      {
+        "name": "Skeletron Prime",
+        "done": false
+      },
+      {
+        "name": "Plantera",
+        "done": false
+      },
+      {
+        "name": "Golem",
+        "done": false
+      },
+      {
+        "name": "Duke Fishron",
+        "done": false
+      },
+      {
+        "name": "Empress of Light",
+        "done": false
+      },
+      {
+        "name": "Lunatic Cultist",
+        "done": false
+      },
+      {
+        "name": "Celestial Pillars",
+        "done": false
+      },
+      {
+        "name": "Moon Lord",
+        "done": false
+      }
+    ]
+  },
+  {
+    "title": "Tomb Raider (2013)",
+    "description": "The reboot: a young Lara Croft is shipwrecked on a stormy island off Japan and has to fight her way off it.",
+    "status": "playing",
+    "started": "",
+    "finished": "",
+    "cover": "/assets/img/library/games/tomb-raider-2013.jpg",
+    "milestones": []
+  }
+]

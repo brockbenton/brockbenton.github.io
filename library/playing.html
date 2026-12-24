@@ -1,0 +1,38 @@
+---
+layout: default
+title: playing · library
+permalink: /library/playing/
+description: Games I'm playing and have finished.
+---
+{% include library-nav.html room="playing" %}
+<div class="library">
+
+{% assign playing = site.data.games | where: "status", "playing" %}
+{% if playing.size > 0 %}
+<section>
+  <h2>in progress</h2>
+  {% for g in playing %}{% include progress-card.html item=g %}{% endfor %}
+</section>
+{% endif %}
+
+{% assign finished = site.data.games | where: "status", "finished" | sort: "finished" | reverse %}
+{% if finished.size > 0 %}
+<section>
+  <h2>finished</h2>
+  <ul class="posters">
+    {% for g in finished %}
+    <li>
+      <span title="{{ g.title | escape }}">
+        {% if g.cover and g.cover != "" %}
+        <img src="{{ g.cover | relative_url }}" alt="{{ g.title | escape }}" loading="lazy">
+        {% else %}
+        <span class="blank"><span>{{ g.title }}</span></span>
+        {% endif %}
+      </span>
+      <span class="logged">{{ g.finished | date: "%b %Y" }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+</div>

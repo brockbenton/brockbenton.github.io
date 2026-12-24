@@ -1,0 +1,45 @@
+---
+layout: default
+title: watching · library
+permalink: /library/watching/
+description: Shows and films I've watched.
+---
+{% include library-nav.html room="watching" %}
+<div class="library">
+
+{%- comment -%}
+  Shows and films share one timeline. Shows still being watched sit under
+  "in progress"; finished shows file under the year they were finished, films
+  under the year they were watched (or watched_year when logged without a date).
+  films.json is newest first (ownshelf adds new films at the top).
+{%- endcomment -%}
+{% assign current = site.data.tv | where: "status", "watching" %}
+{% if current.size > 0 %}
+<section class="now">
+  <h2>in progress</h2>
+  <ul class="posters">
+    {% for s in current %}{% include poster.html item=s %}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% assign done_shows = site.data.tv | where: "status", "finished" | sort: "finished" | reverse %}
+{% assign show_years = done_shows | group_by_exp: "s", "s.finished | append: '' | slice: 0, 4" %}
+{% assign film_years = site.data.films | group_by_exp: "f", "f.watched | default: f.watched_year | append: '' | slice: 0, 4" %}
+{% assign years = show_years | map: "name" | concat: film_years | map: "name" | uniq | sort | reverse %}
+{% for y in years %}
+{% assign ys = show_years | where: "name", y | first %}
+{% assign yf = film_years | where: "name", y | first %}
+{% if ys and yf %}{% assign items = ys.items | concat: yf.items %}{% elsif ys %}{% assign items = ys.items %}{% else %}{% assign items = yf.items %}{% endif %}
+<section class="year">
+  <h2>{% if y == "" %}earlier{% else %}{{ y }}{% endif %} <span class="count">{{ items.size }}</span></h2>
+  <ul class="posters">
+    {% for i in items %}{% include poster.html item=i %}{% endfor %}
+  </ul>
+</section>
+{% endfor %}
+
+{% if years.size == 0 and current.size == 0 %}
+<p class="empty">nothing logged yet.</p>
+{% endif %}
+</div>

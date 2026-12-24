@@ -11,4 +11,4 @@ goodreads_id: "2227486"
 cover: "/assets/img/library/books/2227486.jpg"
 ---
 
-This book had so much potential, and I still wonder if I missed something, but it simply didn’t meet expectations.
+\

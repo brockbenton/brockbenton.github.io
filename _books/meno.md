@@ -21,7 +21,7 @@ In Meno's opinion, virtue is different depending on the individual: for men, vir
 
 Ultimately, this section led me down a rabbit hole of ideas where I came to the conclusion that to believe in moral relativism is to ascribe to a chaotic reality in which there is not an arbiter present that is able to act as a resolution to conflict. This is not to say that morals are necessarily objective (exist independent of the subject) but rather to say that pragmatically, moral realism makes more sense.
 
-This might not seem too convincing on its surface but if one believes in any form of natural rights (presumably, private property rights), a moral realist position is necessary, for it would be a contradiction to believe in inherent rights and moral relativism. (I will add the link to the full essay when I am done).
+This might not seem too convincing on its surface but if one believes in any form of natural rights (presumably, private property rights), a moral realist position is necessary, for it would be a contradiction to believe in inherent rights and moral relativism.
 
 As the dialogue progresses, Socrates begins his discussion on the *Anamnesis*, or the idea of Recollection (this happens in the famous geometry lesson):
 

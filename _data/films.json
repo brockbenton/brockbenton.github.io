@@ -1,5 +1,19 @@
 [
   {
+    "title": "Mr. Irrelevant",
+    "year": "2026",
+    "watched": "2026-12-25",
+    "poster": "/assets/img/library/films/mr-irrelevant.jpg",
+    "tmdb_id": "1372443"
+  },
+  {
+    "title": "Home Alone 2: Lost in New York",
+    "year": "1992",
+    "watched": "2026-12-24",
+    "poster": "/assets/img/library/films/home-alone-2.jpg",
+    "tmdb_id": "772"
+  },
+  {
     "title": "Krampus",
     "year": "2015",
     "watched": "2026-12-23",

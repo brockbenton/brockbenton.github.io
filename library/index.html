@@ -1,0 +1,45 @@
+---
+layout: default
+title: library
+permalink: /library/
+description: Books I've read, with notes.
+---
+{% include library-nav.html room="reading" %}
+<div class="library">
+
+{% assign now = site.books | where: "shelf", "currently-reading" %}
+{% if now.size > 0 %}
+<section class="now">
+  <h2>in progress</h2>
+  <div class="shelf">
+    {% for b in now %}{% include book-cover.html book=b %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% assign read = site.books | where: "shelf", "read" %}
+{% assign dated = read | where_exp: "b", "b.finished" | sort: "finished" | reverse %}
+{% assign undated = read | where_exp: "b", "b.finished == nil" %}
+{% assign years = dated | group_by_exp: "b", "b.finished | date: '%Y'" %}
+{% for year in years %}
+<section class="year">
+  <h2>{{ year.name }} <span class="count">{{ year.items.size }}</span></h2>
+  <div class="shelf">
+    {% for b in year.items %}{% include book-cover.html book=b %}{% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if undated.size > 0 %}
+<section class="year">
+  <h2>earlier <span class="count">{{ undated.size }}</span></h2>
+  <div class="shelf">
+    {% for b in undated %}{% include book-cover.html book=b %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if read.size == 0 and now.size == 0 %}
+<p class="empty">nothing on the shelf yet.</p>
+{% endif %}
+</div>
